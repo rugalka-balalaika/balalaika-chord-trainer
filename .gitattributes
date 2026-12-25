@@ -1,0 +1,3 @@
+# Храним файлы с LF, чтобы не ловить CRLF-шум между Windows и GitHub
+* text=auto eol=lf
+*.png binary
