@@ -1,16 +1,7 @@
-// Режим «Объясни»: локальный разбор аккорда + опционально ответ нейросети.
-// Ключ API хранится только в localStorage браузера и в репозиторий не попадает.
+// Режим «Объясни»: локальный разбор аккорда.
+// Работает без интернета, без ключей и без внешних сервисов.
 
 const AICARD = (() => {
-  const AI_MODEL = "claude-fable-5-2";
-  const STORE_KEY = "balalayka-api-key";
-
-  const LEVEL_TEXT = {
-    new: "ученик никогда не играл на балалайке",
-    some: "ученик немного умеет, знает пару аккордов",
-    pro: "ученик играет уверенно",
-  };
-
   const stringName = (s) =>
     s === "s3" ? "басовая" : s === "s2" ? "средняя" : "тонкая";
 
@@ -44,40 +35,5 @@ const AICARD = (() => {
     return lines.join("\n\n");
   }
 
-  // Ответ нейросети (Claude API). Ключ — из localStorage; без ключа вернёт null.
-  async function aiExplanation(chord, level, key) {
-    const prompt = [
-      `Ты преподаватель игры на балалайке. Объясни, как брать аккорд ${chord.name}.`,
-      `${LEVEL_TEXT[level] || "уровень ученика неизвестен"}.`,
-      `Схема аппликатуры (тройка в порядке басовая/средняя/тонкая, 0 — открытая): ` +
-        `${FRETBOARD.STRINGS.map((s) => chord.positions[s]).join("/")}. ` +
-        `Открытые струны настроены на до, ми и соль (гитарный строй).`,
-      `Сначала в 3–4 предложения объясни, как брать и на что обратить внимание ` +
-        `с учётом этого уровня, затем дай одно короткое упражнение. ` +
-        `Живым языком, без канцелярита.`,
-    ].join(" ");
-
-    const res = await fetch("https://api.anthropic.com/v1/messages", {
-      method: "POST",
-      headers: {
-        "content-type": "application/json",
-        "x-api-key": key,
-        "anthropic-version": "2023-06-01",
-        "anthropic-dangerous-direct-browser-access": "true",
-      },
-      body: JSON.stringify({
-        model: AI_MODEL,
-        max_tokens: 600,
-        messages: [{ role: "user", content: prompt }],
-      }),
-    });
-    if (!res.ok) throw new Error(`Ошибка API: ${res.status}`);
-    const data = await res.json();
-    return data.content.map((b) => b.text).join("");
-  }
-
-  function getKey() { return localStorage.getItem(STORE_KEY) || ""; }
-  function setKey(k) { k ? localStorage.setItem(STORE_KEY, k) : localStorage.removeItem(STORE_KEY); }
-
-  return { localExplanation, aiExplanation, getKey, setKey };
+  return { localExplanation };
 })();

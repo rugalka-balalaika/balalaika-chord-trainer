@@ -171,11 +171,7 @@
             </select>
             <button id="ai-go" class="btn">Объяснить</button>
           </div>
-          <div class="ai-form">
-            <input id="ai-key" type="password" placeholder="Ключ Claude API (необязательно)" />
-            <button id="ai-save" class="btn btn-ghost">Сохранить ключ</button>
-          </div>
-          <p class="notes">Без ключа — локальный разбор из данных тренажёра (он тоже зависит от уровня). С ключом — живое объяснение от нейросети.</p>
+          <p class="notes">Разбор собирается из данных тренажёра и зависит от уровня: что зажимать, на что смотреть и что играть.</p>
           <div id="ai-output" class="ai-output"></div>
         </div>
         <div id="ai-card" class="card-panel"></div>
@@ -184,12 +180,6 @@
     const sel = document.getElementById("ai-chord");
     CHORDS.forEach((c) => sel.add(new Option(c.name, c.name)));
     const out = document.getElementById("ai-output");
-    const keyInput = document.getElementById("ai-key");
-    keyInput.value = AICARD.getKey();
-    document.getElementById("ai-save").onclick = () => {
-      AICARD.setKey(keyInput.value.trim());
-      out.textContent = "Ключ сохранён (только в этом браузере).";
-    };
 
     function showCard(idx) {
       const holder = document.getElementById("ai-card");
@@ -199,21 +189,11 @@
     let lastIdx = 0;
     sel.onchange = () => { lastIdx = sel.selectedIndex; showCard(lastIdx); };
 
-    document.getElementById("ai-go").onclick = async () => {
+    document.getElementById("ai-go").onclick = () => {
       const chord = CHORDS[lastIdx];
       const level = document.getElementById("ai-level").value;
       showCard(lastIdx);
-      out.textContent = "Пишу…";
-      const key = AICARD.getKey();
-      if (key) {
-        try {
-          out.textContent = await AICARD.aiExplanation(chord, level, key);
-          return;
-        } catch (e) {
-          out.textContent = `Нейросеть недоступна (${e.message}). Показываю локальный разбор.\n\n`;
-        }
-      }
-      out.textContent += AICARD.localExplanation(chord, level);
+      out.textContent = AICARD.localExplanation(chord, level);
     };
   }
 
